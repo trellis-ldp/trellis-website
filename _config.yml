@@ -1,8 +1,7 @@
 title: Trellis Linked Data Server
 description: A scalable platform for building linked data applications.
-baseurl: "/"
+baseurl: ""
 url: "https://www.trellisldp.org"
-twitter_username: trellisldp
 github_username:  trellis-ldp
 
 markdown: kramdown

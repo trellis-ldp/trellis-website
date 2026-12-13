@@ -26,3 +26,9 @@
 hr {
     margin: 40px 5px;
 }
+
+.trellis-icon {
+    width: auto;
+    height: 3em;
+    vertical-align: middle;
+}

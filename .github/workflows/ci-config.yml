@@ -35,4 +35,4 @@ jobs:
           JEKYLL_ENV: production
 
       - name: Test website
-        run: bundle exec htmlproofer --ignore-urls "/twitter\.com\/trellisldp/" ./_site
+        run: bundle exec htmlproofer ./_site

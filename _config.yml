@@ -21,3 +21,9 @@ exclude:
    - vendor/ruby/
    - LICENSE
    - README.md
+
+# minima 2.5 uses Sass features deprecated in Dart Sass; silence the noise
+sass:
+  quiet_deps: true
+  silence_deprecations:
+    - import

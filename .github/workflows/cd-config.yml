@@ -4,37 +4,45 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
 
-    name: Ruby 3.0 environment
+    name: Build and deploy website
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.0'
           bundler-cache: true
 
       - name: Build website
         run: bundle exec jekyll build
+        env:
+          JEKYLL_ENV: production
 
       - name: Test website
-        run: bundle exec htmlproofer --url-ignore https://www.twitter.com/trellisldp,https://twitter.com/trellisldp ./_site
+        run: bundle exec htmlproofer --ignore-urls "/twitter\.com\/trellisldp/" ./_site
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Sync to AWS S3
-        uses: jakejarvis/s3-sync-action@v0.5.1
-        with:
-          args: --acl public-read
+        run: aws s3 sync ./_site "s3://${AWS_S3_BUCKET}/" --acl public-read
         env:
-            AWS_S3_BUCKET: ${{ secrets.AWS_DOCS_BUCKET }}
-            AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY }}
-            AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_KEY }}
-            AWS_REGION: ${{ secrets.AWS_REGION }}
-            SOURCE_DIR: "_site"
-            DEST_DIR: ""
-
+          AWS_S3_BUCKET: ${{ secrets.AWS_DOCS_BUCKET }}
